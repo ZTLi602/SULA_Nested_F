@@ -1,0 +1,607 @@
+
+\documentclass[journal]{IEEEtran}
+\title{Title}
+\author{author}
+\date{\today}
+%% 宏包引入
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{graphic x}
+\captionsetup[figure]{labelsep=period} 
+\usepackage[export]{adjustbox}
+
+
+\begin{document}
+
+\title{Joint Elevation-Azimuth-Range Estimation Using 3-D Sparse Uniform Linear Array}
+
+\maketitle
+
+
+\section{Introduction}
+
+
+\textit{Notations:} Throughout this paper, lower-case (upper-case) boldface letters denotes vectors (matrices). The set of complex numbers is represented by $\mathbb{C}$. The operator $\text{diag}\{\cdot\}$ denotes the diagonalization of a vector or the diagonal elements of a matrix. Moreover, $(\cdot)^T$, $(\cdot)^H$, and $(\cdot)^{-1}$ denote the transpose, conjugate transpose, and inverse operations. $\otimes$ denotes the Kronecker product, $\circ$ denotes the Khatri--Rao product and $\odot$ denotes the Hadamard (element-wise) product. $\text{E}[\cdot]$ stands for the statistical expectation, $\angle(\cdot)$ denotes the phase of a complex value, and $|\cdot|$ represents the absolute value (magnitude). Additionally, $\sigma^2$ denotes the noise power, $j = \sqrt{-1}$ is the imaginary unit, $\mathbf{I}$ denotes the identity matrix and $[\mathbf{X}]_{i,j}$ denotes the element in the $i$-th row and $j$-th column of matrix $\mathbf{X}$
+
+\section{Signal Model}
+Consider that $K$ uncorrelated narrowband far-field signals impinging on a novel FDA system composed of transmitter and receiver arrays. At the transmitter, a sparse frequency-offset configuration with coprime displacement is employed. The carrier frequencies are given by $f_n = f_0 + \mathbb{S}_f \Delta f$ with $n \in [1,N]$, where $f_0$ is the reference carrier frequency, $\Delta f$ is the fundamental frequency increment, and $\mathbb{S}_f$ denotes a sparse frequency-offset set with $N$ elements. The set is partitioned into two subsets, $\mathbb{S}_{f,1}$ and $\mathbb{S}_{f,2}$. Then, the complete configuration, referenced at zero, is defined as 
+
+\begin{equation} \label{sparse-coprime offset}
+\begin{aligned}
+\mathbb{S}_f &= \mathbb{S}_{f,1} \cup \mathbb{S}_{f,2} \\
+&= \bigl\{ 0, D_{f1}, \dots, (N_1-1)D_{f1} \bigr\} \\
+&\quad \cup \bigl\{ D_{f2}, (N_1-1)D_{f1} + D_{f2} \bigr\},
+\end{aligned}
+\end{equation}
+where $N=N_1+2$ denotes the total number of frequency offsets in $\mathbb{S}_f$. 
+The first subset contains $N_1$ elements with spacing $D_{f1}$, while the second subset consists of two elements with spacing $D_{f2}$. Here, $D_{f1}$ and $D_{f2}$ are coprime integers greater than one, with $D_{f1} > D_{f2}$, and assume that the expanded frequency offsets will not exceed the signal bandwidth.
+
+At the receiver, the 3D coprime displaced array composed of four subarrays is shown in Fig.~\ref{fig:3D-SULA structure}. The subarray $L_1$ is a SULA along the $y$-axis which consists of $M$ antennas with inter-element spacing $D_1d$, where $d=\lambda/2$ denotes half-wavelength. For the subarray $L_2$, two antennas are placed along the $z$-axis with a displacement of $D_2 d$ from the first and last antennas of $L_1$, respectively. Similarly, for the subarray $L_3$, two antennas are placed along the $x$-axis with a displacement of $D_3 d$ from the first and last antennas of $L_1$, respectively. The subarray $L_4$ consists of two antennas located along the $z$-axis at a distance of $D_2 d$ from the corresponding antennas of $L_3$. Following this construction, the array forms a three-dimensional structure resembling a rectangular prism. The positions of the array elements of all subarrays can be expressed as
+\begin{subequations} \label{array configurations}
+    \begin{align}
+        L_1&=\{(0,0,0),(0,D_1 d,0), \dots ,(0,(M-1) D_1 d,0)\},  &\label{eq:part_a} \\ 
+        L_2&=\{(0,0,D_2 d),(0,(M-1) D_1 d,D_2 d)\}, &\label{eq:part_b} \\ 
+        L_3&=\{(D_3 d,0,0),(D_3 d,(M-1) D_1 d,0)\}, &\label{eq:part_c} \\
+        L_4&=\{(D_3 d,0,D_2 d),(D_3 d,(M-1) D_1 d,D_2 d)\}, &\label{eq:part_d}
+    \end{align}
+\end{subequations}
+where $D_1$, $D_2$ and $D_3$ are integers greater than one which are pairwise coprime.
+
+Therefore, the receive signal at time instant $t$ can be expressed as
+\begin{equation}\label{receive_signal}
+\begin{aligned}
+\mathbf{x}(t)
+&= \mathbf{A}\mathbf{s}(t) + \mathbf{n}(t) \\
+&=
+\begin{bmatrix}
+\mathbf{x}_1(t)\\
+\mathbf{x}_2(t)\\
+\mathbf{x}_3(t)\\
+\mathbf{x}_4(t)
+\end{bmatrix} \\
+&=
+\left(
+\begin{bmatrix}
+\mathbf{A}_{f,1}\\
+\mathbf{A}_{f,2}
+\end{bmatrix} \circ
+\begin{bmatrix}
+\mathbf{A}_1\\
+\mathbf{A}_2\\
+\mathbf{A}_3\\
+\mathbf{A}_4
+\end{bmatrix}
+\right)\mathbf{s}(t)
++
+\begin{bmatrix}
+\mathbf{n}_1(t)\\
+\mathbf{n}_2(t)\\
+\mathbf{n}_3(t)\\
+\mathbf{n}_4(t)
+\end{bmatrix}.
+\end{aligned}
+\end{equation}
+
+where $\mathbf{x}_i(t)$ for $i=1,2,3,4$ denotes the receive signal from the subarray $L_i$, and $\mathbf{A}=\begin{bmatrix}
+    \mathbf{A}_{f,1}, \mathbf{A}_{f,2}
+\end{bmatrix}^T \circ \begin{bmatrix}
+    \mathbf{A}_1, \mathbf{A}_2, \mathbf{A}_3, \mathbf{A}_4
+\end{bmatrix}^T$ stands for the frequency-spatial domain based array manifold. $\mathbf{s}(t)$ represents the source signal, and $\mathbf{n}(t)=\begin{bmatrix}
+\mathbf{n}_1(t),
+\mathbf{n}_2(t),
+\mathbf{n}_3(t),
+\mathbf{n}_4(t)
+\end{bmatrix}^T$ is the additive white Gaussian noise which is independent of the source signals. 
+Here, $\mathbf{A}_f=\begin{bmatrix}
+    \mathbf{A}_{f,1}, \mathbf{A}_{f,2}
+\end{bmatrix}^T$ denotes the transmit frequency offset array manifold with
+\begin{align}
+\mathbf{A}_{f,1} &= [\mathbf{a}_{f1,1}, \mathbf{a}_{f1,2}, \dots, \mathbf{a}_{f1,K}] \\
+\mathbf{A}_{f,2} &= [\mathbf{a}_{f2,1}, \mathbf{a}_{f2,2}, \dots, \mathbf{a}_{f2,K}]
+\end{align}
+where $\mathbf{A}_{f,1}$ and $\mathbf{A}_{f,2}$ corresponds to the frequency offset with $\mathbb{S}_{f,1}$ and $\mathbb{S}_{f,2}$, respectively, with $\mathbf{a}_{f1,k}=[1,e^{j \frac{4\pi (f_0+ D_{f1}\Delta f) r_k}{c}}, \dots ,e^{j \frac{4\pi (f_0+(N_1-1) D_{f1}\Delta f) r_k}{c}}]^T$ and $\mathbf{a}_{f2,k}=[e^{j \frac{4\pi (f_0+ D_{f2}\Delta f) r_k}{c}}, e^{j \frac{4\pi (f_0+((N_1-1) D_{f1}+D_{f2})\Delta f) r_k}{c}}]^T$.
+
+Let $\mathbf{A}_i = [\mathbf{a}_{i,1}, \mathbf{a}_{i,2}, \dots, \mathbf{a}_{i,K}]$ denote the spatial array manifold of the array $L_i$ for $i=1, 2, 3, 4$, where the specific form of the steering vector $\mathbf{a}_{i,k}$ is determined by the array. 
+\begin{figure}[htbp]
+	\centering
+    \includegraphics[width=0.9\linewidth]{array.pdf}
+    \caption{3D-SULA structure}
+    \label{fig:3D-SULA structure}
+\end{figure}
+
+Specially, the steering vector corresponding to the subarray is written as
+\begin{subequations} \label{steering vector}
+    \begin{align}
+        \mathbf{a}_{1,k}&=[1,e^{-j \pi D_1 u_k}, \dots ,e^{-j \pi (M-1)D_1 u_k}]^T,  &\label{a} \\ 
+        \mathbf{a}_{2,k}&=[e^{-j \pi D_2 w_k},e^{-j \pi ((M-1)D_1 u_k+D_2 w_k)}]^T, &\label{b} \\ 
+        \mathbf{a}_{3,k}&=[e^{-j \pi D_3 v_k},e^{-j \pi ((M-1)D_1 u_k+D_3 v_k)}]^T, &\label{c} \\
+        \mathbf{a}_{4,k}&=[e^{-j \pi (D_2 w_k+D_3 v_k)},e^{-j \pi ((M-1)D_1 u_k+D_2 w_k+D_3 v_k)}]^T. &\label{d}
+    \end{align}
+\end{subequations}
+Note that $u_k=\sin(\alpha_k) \sin(\beta_k)$, $v_k=\sin(\alpha_k) \cos(\beta_k)$ and $w_k=\cos(\alpha_k)$. Here, $\alpha_k$ and $\beta_k$ denote the elevation and azimuth angles of the $k$-th signal sources, respectively.
+
+
+\section{Low complexity method for Joint Range and 2D-Angle Estimation}
+
+By exploiting the structure properties of the proposed FDA system, a multi-parameter estimation method with low complexity and high-accuracy will be given in this section and then divided into three steps, i.e., matrix reconstruction, range estimation and angle estimation.
+\subsection{Matrix Reconstruction Preprocessing}
+
+Due to the Vandermonde structure of the array manifold for ULA, it is evident that the correlation matrix of parallel array composed of two identical ULAs can be characterized by significant information redundancy. This includes both the auto-correlation and cross-correlation parts. By extending this principle to the proposed FDA system and strategically exploiting the redundancy within the joint frequency-spatial domain, it is possible to synthesize an equivalent correlation matrix for a virtual ULA based three-parallel array with $3M$ sensors and $2N_1$ frequencies, using only $M+6$ physical antennas and $N_1+2$ frequencies. 
+
+Without loss of generality, we first consider the received data at a single frequency from the $L_1$ and $L_2$. The received data correlation matrix between $L_1$ and $L_2$ can be expressed as
+\begin{equation} \label{R_0}
+    \begin{aligned}
+        \mathbf{R}_{12}&=\begin{bmatrix}
+        \mathbf{R_{1}}\quad\mathbf{R}_{s,12} \\
+        \mathbf{R}_{s,21}\quad\mathbf{R}_2
+        \end{bmatrix}, \\
+    \end{aligned}
+\end{equation}
+where
+\begin{subequations}\label{R_correlation}
+\begin{align}
+\mathbf{R}_1 &= E[\bar{\mathbf{x}}_1(t) \bar{\mathbf{x}}_1^H(t)] = \mathbf{A}_1\mathbf{R}_{ss}\mathbf{A}_1^H + \sigma^2 \mathbf{I}_{M}, \label{R_11} \\
+\mathbf{R}_{s,12} &= E[\bar{\mathbf{x}}_1(t) \bar{\mathbf{x}}_2^H(t)] = \mathbf{A}_1\mathbf{R}_{ss}\mathbf{A}_2^H, \\
+\mathbf{R}_{s,21} &= E[\bar{\mathbf{x}}_2(t) \bar{\mathbf{x}}_1^H(t)] = \mathbf{A}_2\mathbf{R}_{ss}\mathbf{A}_1^H, \\
+\mathbf{R}_2 &= E[\bar{\mathbf{x}}_2(t) \bar{\mathbf{x}}_2^H(t)] = \mathbf{A}_2\mathbf{R}_{ss}\mathbf{A}_2^H + \sigma^2 \mathbf{I}_{2}.
+\end{align}
+\end{subequations}
+
+
+Here, the vectors $\bar{\mathbf{x}}_1$ and $\bar{\mathbf{x}}_2$ are the received data at the same single-frequency from subarrays $L_1$ and $L_2$, respectively. $\mathbf{R}_{ss}=\text{E}[\mathbf{s}(t)\mathbf{s}(t)^H]=\text{diag}\{\sigma_1^2,\dots,\sigma_K^2\}$ is the signal correlation matrix with $\sigma_k^2$ denoting the power of the $k$-th signal. Since the array manifold of a ULA exhibits a Vandermonde structure, we have
+\begin{equation}
+\begin{aligned}
+\lbrack\mathbf{R}_{s,12}\rbrack_{1,1} &= \lbrack\mathbf{R}_{s,12}\rbrack_{M,2} = \sum_{k=1}^{K} e^{j\pi D_2 w_k} \sigma_k^2, \\
+\lbrack\mathbf{R}_{s,12}\rbrack_{2,1} &= \lbrack\mathbf{R}_{s,12}\rbrack_{M-1,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_2 w_k - D_1 u_k)} \sigma_k^2, \\
+\lbrack\mathbf{R}_{s,12}\rbrack_{3,1} &= \lbrack\mathbf{R}_{s,12}\rbrack_{M-2,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_2 w_k - 2D_1 u_k)} \sigma_k^2, \\
+&\;\;\vdots \\
+\lbrack\mathbf{R}_{s,12}\rbrack_{M,1} &= \lbrack\mathbf{R}_{s,12}\rbrack_{1,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_2 w_k - (M-1)D_1 u_k)} \sigma_k^2.
+\end{aligned}
+\end{equation}
+
+
+In this case, it is possible to reconstruct $\bar{\mathbf{R}}_{s,12}$ directly into an $M \times M$ matrix, as illustrated in
+\begin{equation} \label{R_s,12}
+\bar{\mathbf{R}}_{s,12} =
+\begin{bmatrix}
+[\mathbf{R}_{s,12}]_{1,1} &\! [\mathbf{R}_{s,12}]_{M-1,2} & \cdots &\! [\mathbf{R}_{s,12}]_{1,2} \\
+[\mathbf{R}_{s,12}]_{2,1} &\! [\mathbf{R}_{s,12}]_{1,1} & \cdots &\! [\mathbf{R}_{s,12}]_{2,2} \\
+\vdots & \vdots & \ddots & \vdots \\
+[\mathbf{R}_{s,12}]_{M-1,1} &\! [\mathbf{R}_{s,12}]_{M-2,1} & \cdots &\! [\mathbf{R}_{s,12}]_{M-1,2} \\
+[\mathbf{R}_{s,12}]_{M,1} &\! [\mathbf{R}_{s,12}]_{M-1,1} & \cdots &\! [\mathbf{R}_{s,12}]_{1,1}
+\end{bmatrix}.
+\end{equation}
+The corresponding virtual correlation matrix is
+\begin{equation}\label{_R_12}
+    \bar{\mathbf{R}}_{12}=\begin{bmatrix}
+    \mathbf{R}_1&\bar{\mathbf{R}}_{s,12} \\
+    \bar{\mathbf{R}}_{s,12}^H&\mathbf{R}_1
+    \end{bmatrix},
+\end{equation}
+From \eqref{_R_12}, one can see that the received data correlation matrix with only $M+2$ physical antennas can be extended to virtual correlation matrix of ULA-based parallel array with $2M$ antennas.
+
+For the same single-frequency signals $\bar{\mathbf{x}}_3$ and $\bar{\mathbf{x}}_4$ received by subarrays $L_3$ and $L_4$, the cross-correlation matrix between $L_3$ and $L_1$ and that between $L_4$ and $L_1$ are given as
+\begin{equation}
+    \mathbf{R}_{13}=\begin{bmatrix}
+    \mathbf{R}_1&\mathbf{R}_{s,13} \\
+    \mathbf{R}_{s,13}^H&\mathbf{R}_3
+    \end{bmatrix},
+    \mathbf{R}_{14}=\begin{bmatrix}
+    \mathbf{R}_1&\mathbf{R}_{s,14} \\
+    \mathbf{R}_{s,14}^H&\mathbf{R}_4
+    \end{bmatrix},
+\end{equation}
+where
+\begin{subequations}
+\begin{align}
+\mathbf{R}_{s,13} &= E[\bar{\mathbf{x}}_1(t) \bar{\mathbf{x}}_3^H(t)] = \mathbf{A}_1\mathbf{R}_{ss}\mathbf{A}_3^H, \\
+\mathbf{R}_{s,14} &= E[\bar{\mathbf{x}}_1(t) \bar{\mathbf{x}}_4^H(t)] = \mathbf{A}_1\mathbf{R}_{ss}\mathbf{A}_4^H, \\
+\mathbf{R}_3 &= E[\bar{\mathbf{x}}_3(t) \bar{\mathbf{x}}_3^H(t)] = \mathbf{A}_3\mathbf{R}_{ss}\mathbf{A}_3^H + \sigma^2 \mathbf{I}_{2}, \\
+\mathbf{R}_4 &= E[\bar{\mathbf{x}}_4(t) \bar{\mathbf{x}}_4^H(t)] = \mathbf{A}_4\mathbf{R}_{ss}\mathbf{A}_4^H + \sigma^2 \mathbf{I}_{2}.
+\end{align}
+\end{subequations}
+
+
+Similarly, due to the Vandermonde structure, we can obtain
+
+\begin{equation}
+\begin{aligned}
+\lbrack\mathbf{R}_{s,13}\rbrack_{1,1} &= \lbrack\mathbf{R}_{s,13}\rbrack_{M,2} = \sum_{k=1}^{K} e^{j\pi D_3 v_k} \sigma_k^2, \\
+\lbrack\mathbf{R}_{s,13}\rbrack_{2,1} &= \lbrack\mathbf{R}_{s,13}\rbrack_{M-1,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_3 v_k - D_1 u_k)} \sigma_k^2, \\
+&\;\;\vdots \\
+\lbrack\mathbf{R}_{s,13}\rbrack_{M,1} &= \lbrack\mathbf{R}_{s,13}\rbrack_{1,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_3 v_k - (M-1)D_1 u_k)} \sigma_k^2,
+\end{aligned}
+\end{equation}
+and
+\begin{equation}
+\begin{aligned}
+\lbrack\mathbf{R}_{s,14}\rbrack_{1,1} &= \lbrack\mathbf{R}_{s,14}\rbrack_{M,2} = \sum_{k=1}^{K} e^{j\pi (D_2 w_k+D_3 v_k)} \sigma_k^2, \\
+\lbrack\mathbf{R}_{s,14}\rbrack_{2,1} &= \lbrack\mathbf{R}_{s,14}\rbrack_{M-1,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_2 w_k+D_3 v_k - D_1 u_k)} \sigma_k^2, \\
+&\;\;\vdots \\
+\lbrack\mathbf{R}_{s,14}\rbrack_{M,1} &= \lbrack\mathbf{R}_{s,14}\rbrack_{1,2}^\mathsf{H} = \sum_{k=1}^{K} e^{j\pi (D_2 w_k+D_3 v_k - (M-1)D_1 u_k)} \sigma_k^2.
+\end{aligned}
+\end{equation}
+
+Then, $\bar{\mathbf{R}}_{s,13}$ and $\bar{\mathbf{R}}_{s,14}$ can be achieved as
+\begin{equation}
+\bar{\mathbf{R}}_{s,13} =
+\begin{bmatrix}
+[\mathbf{R}_{s,13}]_{1,1} &\! [\mathbf{R}_{s,13}]_{M-1,2} & \cdots &\! [\mathbf{R}_{s,13}]_{1,2} \\
+[\mathbf{R}_{s,13}]_{2,1} &\! [\mathbf{R}_{s,13}]_{1,1} & \cdots &\! [\mathbf{R}_{s,13}]_{2,2} \\
+\vdots & \vdots & \ddots & \vdots \\
+[\mathbf{R}_{s,13}]_{M,1} &\! [\mathbf{R}_{s,13}]_{M-1,1} & \cdots &\! [\mathbf{R}_{s,13}]_{1,1}
+\end{bmatrix}.
+\end{equation}
+
+\begin{equation}
+\bar{\mathbf{R}}_{s,14} =
+\begin{bmatrix}
+[\mathbf{R}_{s,14}]_{1,1} &\! [\mathbf{R}_{s,14}]_{M-1,2} & \cdots &\! [\mathbf{R}_{s,14}]_{1,2} \\
+[\mathbf{R}_{s,14}]_{2,1} &\! [\mathbf{R}_{s,14}]_{1,1} & \cdots &\! [\mathbf{R}_{s,14}]_{2,2} \\
+\vdots & \vdots & \ddots & \vdots \\
+[\mathbf{R}_{s,14}]_{M,1} &\! [\mathbf{R}_{s,14}]_{M-1,1} & \cdots &\! [\mathbf{R}_{s,14}]_{1,1}
+\end{bmatrix}.
+\end{equation}
+
+In this case, when extending this to 3D-SULA, the correponding virtual correlation matrix can be written as
+\begin{equation} \label{sula matrix}
+\bar{\mathbf{R}} = \begin{bmatrix}
+\mathbf{R}_1 & \bar{\mathbf{R}}_{s,12} & \bar{\mathbf{R}}_{s,14} \\
+\bar{\mathbf{R}}_{s,12}^H & \mathbf{R}_1 & \bar{\mathbf{R}}_{s,13} \\
+\bar{\mathbf{R}}_{s,14}^H & \bar{\mathbf{R}}_{s,13}^H & \mathbf{R}_1
+\end{bmatrix}=\mathbf{A}_s\mathbf{R}_{ss}\mathbf{A}_s^H+\sigma^2\mathbf{I}_{3M},
+\end{equation}
+where $\mathbf{A}_s = [\mathbf{A}_1, \bar{\mathbf{A}}_2, \bar{\mathbf{A}}_4]^T$ denotes the array manifold of the virtual ULA-based three-parallel array. 
+Specifically, $\bar{\mathbf{A}}_2 = [\bar{\mathbf{a}}_{2,1}, \dots, \bar{\mathbf{a}}_{2,K}]$ and $\bar{\mathbf{A}}_4 = [\bar{\mathbf{a}}_{4,1}, \dots, \bar{\mathbf{a}}_{4,K}]$, with the $k$-th column vectors given by
+\begin{equation}
+\begin{aligned}
+\bar{\mathbf{a}}_{2,k} = \bigl[ & e^{-j\pi D_2 w_k},\ e^{-j\pi (D_1 u_k + D_2 w_k)},\ \dots, \\
+& e^{-j\pi ((M-1)D_1 u_k + D_2 w_k)} \bigr]^T, \\
+\bar{\mathbf{a}}_{4,k} = \bigl[ & e^{-j\pi (D_2 w_k + D_3 v_k)},\ e^{-j\pi (D_1 u_k + D_2 w_k + D_3 v_k)},\ \dots, \\
+& e^{-j\pi ((M-1)D_1 u_k + D_2 w_k + D_3 v_k)} \bigr]^T.
+\end{aligned}
+\end{equation}
+It is shown that such correlation matrix based on $3M$ virtual antennas can be achieved by $\bar{\mathbf{R}}$ with only $M+6$ physical antennas.
+
+
+It is noted that the preceding derivation above assumes single-frequency received data, whereas the correlation matrix of the received signal in an FDA system exhibits a significantly more intricate structure in the condition of multi-frequency. Specifically, focusing on the synthesized virtual three-parallel array, its correlation matrix can be expressed as a frequency-block representation. According to \eqref{sparse-coprime offset}, the covariance matrix for the FDA composed of virtual 3D-SULA and multi-frequency can be expressed as
+
+\begin{equation} \label{R_f}
+\mathbf{R}_f = E[\mathbf{y}(t) \mathbf{y}^H(t)]=\begin{bmatrix}
+\mathbf{R}_{f,11} & \mathbf{R}_{f,12} \\
+\mathbf{R}_{f,12}^H & \mathbf{R}_{f,22}
+\end{bmatrix}.
+\end{equation}
+
+where
+\begin{align}
+\begin{split}
+\mathbf{R}_{f,11} &= 
+\begin{bmatrix}
+\tilde{\mathbf{R}}_{1,1} & \tilde{\mathbf{R}}_{1,2} & \cdots & \tilde{\mathbf{R}}_{1,N_1} \\
+\tilde{\mathbf{R}}_{2,1} & \tilde{\mathbf{R}}_{2,2} & \cdots & \tilde{\mathbf{R}}_{2,N_1} \\
+\vdots & \vdots & \ddots & \vdots \\
+\tilde{\mathbf{R}}_{N_1,1} & \tilde{\mathbf{R}}_{N_1,2} & \cdots & \tilde{\mathbf{R}}_{N_1,N_1}
+\end{bmatrix} + \sigma^2 \mathbf{I}_{3N_1M} \\
+&= (\mathbf{A}_{f,1}\circ \mathbf{A}_s)\mathbf{R}_{ss}(\mathbf{A}_{f,1}\circ \mathbf{A}_s)^H + \sigma^2 \mathbf{I}_{3N_1M},
+\end{split} \label{R_f11} \\
+\begin{split}
+\mathbf{R}_{f,12} &= 
+\begin{bmatrix}
+\tilde{\mathbf{R}}_{1,N_1+1} & \tilde{\mathbf{R}}_{1,N_1+2} \\
+\tilde{\mathbf{R}}_{2,N_1+1} & \tilde{\mathbf{R}}_{2,N_1+2} \\
+\vdots & \vdots \\
+\tilde{\mathbf{R}}_{N_1,N_1+1} & \tilde{\mathbf{R}}_{N_1,N_1+2}
+\end{bmatrix} \\
+&= (\mathbf{A}_{f,1}\circ \mathbf{A}_s)\mathbf{R}_{ss}(\mathbf{A}_{f,2}\circ \mathbf{A}_s)^H,
+\end{split} \label{R_f12} \\
+\begin{split}
+\mathbf{R}_{f,22} &= 
+\begin{bmatrix}
+\tilde{\mathbf{R}}_{N_1+1,N_1+1} & \tilde{\mathbf{R}}_{N_1+1,N_1+2} \\
+\tilde{\mathbf{R}}_{N_1+2,N_1+1} & \tilde{\mathbf{R}}_{N_1+2,N_1+2}
+\end{bmatrix} + \sigma^2 \mathbf{I}_{6M} \\
+&= (\mathbf{A}_{f,2}\circ \mathbf{A}_s)\mathbf{R}_{ss}(\mathbf{A}_{f,2}\circ \mathbf{A}_s)^H+\sigma^2 \mathbf{I}_{6M},
+\end{split} \label{R_f13}
+\end{align}
+
+Here, submatrix $\tilde{\mathbf{R}}_{i,j}\in \mathbb{C}^{3M\times 3M}$ represents a virtual received signal correlation matrix with frequencies $F_i$ and $F_j$ based on \eqref{sula matrix}, which can be denote as
+\begin{equation}
+    \tilde{\mathbf{R}}_{i,j}=(\mathbf{A}_f(i,:)\circ \mathbf{A}_s )\mathbf{R}_{ss} (\mathbf{A}_f(j,:)\circ \mathbf{A}_s)^H
+\end{equation}
+where $\mathbf{A}_f(i,:)$ denotes the $i$-th row of $\mathbf{A}_f$. 
+
+As dictated by \eqref{R_f11}, the sparse uniform linear frequency offsets will inevitably introduces the ambiguities in the resulting range estimation. Generally, this problem can be resolved by employing coprime frequency offsets. However, introducing an additional set of coprime frequency offsets of equal quantity would significantly increase the hardware overhead of the transmit array. To circumvent this limitation, an examination of $\mathbf{R}_{f,12}$ reveals that it comprises frequency offsets that are coprime relative to those within $\mathbf{R}_{f,11}$, alongside specific structural redundancies. Consequently, we can express this as
+\begin{equation}\label{r_expand}
+\begin{aligned}
+\tilde{\mathbf{R}}_{1,(N_1+1)} &= \tilde{\mathbf{R}}_{N_1,(N_1+2)}\\&= (\mathbf{A}_f(1,:)\circ \mathbf{A}_s)\mathbf{R}_{ss}(\mathbf{A}_f(N_1+1,:)\circ \mathbf{A}_s)^H,\\
+\tilde{\mathbf{R}}_{2,(N_1+1)} &= \tilde{\mathbf{R}}_{(N_1-1)(N_1+2)}^H \\&= (\mathbf{A}_f(2,:)\circ \mathbf{A}_s)\mathbf{R}_{ss}(\mathbf{A}_f(N_1+1,:)\circ \mathbf{A}_s)^H,\\
+&\;\;\vdots \\
+\tilde{\mathbf{R}}_{N_1,(N_1+1)} &= \tilde{\mathbf{R}}_{1,(N_1+2)}^H\\
+&= (\mathbf{A}_f(N_1,:)\circ \mathbf{A}_s)\mathbf{R}_{ss}(\mathbf{A}_f(N_1+1,:)\circ \mathbf{A}_s)^H.
+\end{aligned}
+\end{equation}
+
+By exploiting this redundancy, $\mathbf{R}_{f,12}$ can be extended as an $N\times N$ virtual block matrix with entries $\tilde{\mathbf{R}}_{i,j}$ in frequency-spatial domain to match the structure of $\mathbf{R}_{f,11}$, thereby preserving the large 3D aperture and achieving unambiguous range estimation. To execute this extension, we apply a block Toeplitz matrix reconstruction technique to the submatrices $\tilde{\mathbf{R}}_{i,j}$, and then the resulting expanded matrix can be obtained as
+
+\begin{equation}\label{_R_f12}
+\bar{\mathbf{R}}_{f,12}=
+\begin{bmatrix}
+\bar{\mathbf{R}}_v & \tilde{\mathbf{R}}_{(N_1-1)(N_1+2)} & \cdots & \tilde{\mathbf{R}}_{1(N_1+2)} \\
+\tilde{\mathbf{R}}_{2(N_1+1)} & \bar{\mathbf{R}}_v & \cdots & \tilde{\mathbf{R}}_{2(N_1+2)} \\
+\vdots & \vdots & \ddots & \vdots \\
+\tilde{\mathbf{R}}_{N_1(N_1+1)} & \tilde{\mathbf{R}}_{(N_1-1)(N_1+1)} & \cdots & \bar{\mathbf{R}}_v
+\end{bmatrix},
+\end{equation}
+where $\bar{\mathbf{R}}_v=(\tilde{\mathbf{R}}_{1,(N_1+1)}+\tilde{\mathbf{R}}_{N_1,(N_1+2)}) / 2$. 
+
+Finally, the reconstructed matrix that matches the physical array configuration can be expressed as
+\begin{equation} \label{R_FS}
+\mathbf{R}_{FS}=
+\begin{bmatrix}
+\mathbf{R}_{f,11} \\
+\bar{\mathbf{R}}_{f,12}^H
+\end{bmatrix},
+\end{equation}
+
+where $\mathbf{R}_{f,11}$ is the auto-correlation matrix corresponding to the received signals with frequency offset $D_{f1}\Delta f$, and $\bar{\mathbf{R}}_{f,12}$ is the cross-correlation matrix between the received signals with frequency offsets $D_{f2}\Delta f$ and $D_{f1}\Delta f$. One can see that based on the physical structure with only $M+6$ antennas and $N_1+2$ frequency, the matrix reconstruction step can produce a virtual angmented matrix with $3M$ antennas and $2N_1$ frequency in virtual domain. This will increase the effective aperture and DOFs in join 3D space and frequency domain, to further enhance the performance of multi-parameter estimation.
+
+\subsection{Range Estimation Based on Frequency-Domain Subspace Rotation}
+Recallng \eqref{R_f11}, we noticed that the autocorrelation matrix should be denoised to remove the noise component. Since $\sigma^2$ can be readily estimated using eigenvalue-based methods, we consider the noise-free version $\bar{\mathbf{R}}_{f,11}$ of $\mathbf{R}_{f,11}$ for simplicity. 
+
+In this case, we have
+\begin{equation}
+\bar{\mathbf{R}}_{FS}=
+\begin{bmatrix}
+\bar{\mathbf{R}}_{f,11} \\
+\bar{\mathbf{R}}_{f,12}^H
+\end{bmatrix}.
+\end{equation}
+
+The ranges of signals will be estimated by exploiting the rotational invariance property introduced by the sparse frequency offsets. Specifically, since the two correlation matrices represent observations under distinct frequency offsets, their relationship is characterized by a deterministic phase rotation directly tied to the propagation delay of each target. To extract this crucial phase information, singular value decomposition (SVD) is applied to the augmented matrix $\bar{\mathbf{R}}_{FS}$, yielding
+\begin{equation}
+    \bar{\mathbf{R}}_{FS}=\mathbf{U}_s\mathbf{\Sigma}_s\mathbf{V}_s^H+\mathbf{U}_n\mathbf{\Sigma}_n\mathbf{V}_n^H,
+\end{equation}
+where $\mathbf{U}_s \in \mathbb{C}^{6N_1M \times K}$ and $\mathbf{U}_n$ denote the left singular matrices spanning the signal and noise subspaces, respectively. Similarly, $\mathbf{V}_s$ and $\mathbf{V}_n$ represent the corresponding right singular matrices. Furthermore, $\mathbf{\Sigma}_s$ and $\mathbf{\Sigma}_n$ are diagonal matrices comprising the singular values associated with the signal and noise components. The matrix $\mathbf{U}_s$ can be partitioned according to the structure of the augmented matrix as
+\begin{equation}
+    \mathbf{U}_s=\begin{bmatrix}
+        \mathbf{U}_{s_1}\\
+        \mathbf{U}_{s_2}
+    \end{bmatrix},
+\end{equation}
+where $\mathbf{U}_{s_1}$ and $\mathbf{U}_{s_2}$ correspond to the subspaces associated with $\bar{\mathbf{R}}_{f,11}$ and $\bar{\mathbf{R}}_{f,12}$, respectively.
+
+Driven by the inherent frequency offsets between the two correlation matrices, their corresponding signal subspaces exhibit a precise rotational invariance property governed by the ranges of the incident signals. Consequently, the associated rotational operator is formulated as
+\begin{equation}
+    \mathbf{\Phi}_r = (\mathbf{U}_{s_2}^H \mathbf{U}_{s_2})^{-1} \mathbf{U}_{s_2}^H \mathbf{U}_{s_1}.
+\end{equation}
+The eigenvalues of $\mathbf{\Phi}_r$ are obtained via
+\begin{equation}
+\mathbf{\Phi}_r = \mathbf{V}_r\mathbf{\Lambda}\mathbf{V}_r^{-1}, \quad
+\mathbf{\Lambda} = \mathrm{diag}(\lambda_1, \ldots, \lambda_K),
+\end{equation}
+where $\mathbf{V}_r$ denotes the eigenvector matrix and $\mathbf{\Lambda}$ denotes the eigenvalue matrix. The coarse range estimate is obtained from the phase of $\lambda_k$ as
+\begin{equation}
+    \hat{r}_k^{(c)}=-\frac{c}{4\pi D_{f2} \Delta f} \angle(\lambda_k).
+\end{equation}
+To ensure automatic parameter pairing for the subsequent angle estimation stage, the signal subspaces are further aligned via the eigenvector matrix derived from the rotational operator, and the aligned subspaces can be expressed as
+\begin{equation}
+    \bar{\mathbf{U}}_{s_1}=\mathbf{U}_{s_1}\mathbf{V}_r, \quad \bar{\mathbf{U}}_{s_2}=\mathbf{U}_{s_2
+    }\mathbf{V}_r.
+\end{equation}
+
+After this alignment, each column within the transformed subspace consistently corresponds to the identical incident source across all frequency blocks. We have
+\begin{equation}
+\bar{\mathbf{U}}_{s_2} = \begin{bmatrix}
+\mathbf{u}_{1,1} & \cdots & \mathbf{u}_{1,K} \\
+\mathbf{u}_{2,1} & \cdots & \mathbf{u}_{2,K} \\
+\vdots & \ddots & \vdots \\
+\mathbf{u}_{N_1,1} & \cdots & \mathbf{u}_{N_1,K}
+\end{bmatrix},
+\end{equation}
+where $\mathbf{u}_{f,k}$ denotes the signal subspace vector corresponding to the $k$-th signal at the $f$-th frequency block, for $f = 1, \dots, N_1$ and $k = 1, \dots, K$. Then, a refined range estimate can be obtained by exploiting the phase progression across adjacent frequency blocks. The phase difference between adjacent frequency blocks is estimated via element-wise ratios as
+\begin{equation}
+\Delta \phi_{k,f}
+=
+-\angle\left(
+\frac{1}{\bar{M}}
+\sum_{m=1}^{\bar{M}}
+\frac{u_{f,k}(m)}{u_{f+1,k}(m)}
+\right),
+\end{equation}
+where $\bar{M}=3M$ denotes the dimension of each subspace block. This formulation improves robustness against amplitude variations by averaging the phase differences across array elements.
+By averaging the phase differences across multiple frequency blocks, the refined range estimate can be obtained as
+\begin{equation}
+\hat r_k^{(f)}
+=
+\frac{c}{4\pi D_{f1}\Delta f}
+\frac{1}{N_1-1}
+\sum_{f=1}^{N_1-1}
+\Delta \phi_{k,f}.
+\end{equation}
+Since the two estimates are derived from different frequency spacings, their corresponding unambiguous ranges are also different. Specifically, the unambiguous ranges associated with the spacings $D_{f1}\Delta f$ and $D_{f2}\Delta f$ can be expressed as 
+\begin{equation}
+    R_{u1} = \frac{c}{2D_{f1}\Delta f}, \quad R_{u2} = \frac{c}{2D_{f2}\Delta f}.
+\end{equation}
+
+Given the sparse nature of the frequency offsets, the initial range estimates derived from distinct frequency spacings inevitably suffer from periodic ambiguities. However, by strictly exploiting the coprime relationship between $D_{f1}$ and $D_{f2}$, these parallel estimates can be jointly processed to significantly extend the maximum unambiguous range, thereby pinpointing a uniquely identifiable solution. To systematically execute this ambiguity resolution, a set of multiple candidate ranges is constructed from both the coarse and refined estimates, formulated as
+\begin{equation}
+    \begin{aligned}
+   \mathcal{C}_k^{(1)} &= \left\{ \hat r_k^{(f)} + n R_{u1} \mid n \in \mathbb{Z}_1 \right\}, \\
+    \mathcal{C}_k^{(2)} &= \left\{ \hat r_k^{(c)} + m R_{u2} \mid m \in \mathbb{Z}_2 \right\},
+    \end{aligned}
+\end{equation}
+where $\mathbb{Z}_1$ is defined as $[0, 1, -1, \dots, D_{f1}, -D_{f1}]$ and  $\mathbb{Z}_2$ is defined as $[0, 1, -1, \dots, D_{f2}, -D_{f2}]$. The final estimate is obtained by selecting the pair $(r_1, r_2)$ that minimizes the difference within the feasible range, i.e.,
+\begin{equation}
+(\hat r_k^{(1)}, \hat r_k^{(2)}) =
+\arg\min_{\substack{r_1 \in \mathcal{C}_k^{(1)},, r_2 \in \mathcal{C}_k^{(2)} }}
+|r_1 - r_2|,
+\end{equation}
+and the final estimate is selected as the more accurate $\hat r_k^{(1)}$.
+\begin{equation}
+\hat r_k = \hat r_k^{(1)}.
+\end{equation}
+
+
+\subsection{Angle Estimation Based on the Aligned Signal Subspace}
+
+The 2D DOAs of signals can be estimated by exploiting the aligned signal subspace related with the spatial structure of the array. The aligned subspace $\bar{\mathbf{U}}_{s1}$ exhibits a block structure across multiple frequency components. The structure of each block is similar to that of the signal subspace of the virtual correlation matrix of three SULAs(given in \eqref{sula matrix}).
+
+The subspace components associated with different subarrays can be obtained by
+\begin{equation}
+\mathbf{A}_Y = \mathbf{S}_1 \bar{\mathbf{U}}_{s1}, \quad
+\mathbf{A}_Z = \mathbf{S}_2 \bar{\mathbf{U}}_{s1}, \quad
+\mathbf{A}_X = \mathbf{S}_3 \bar{\mathbf{U}}_{s1},
+\end{equation}
+where $\mathbf{S}_1$, $\mathbf{S}_2$, and $\mathbf{S}_3$ are selection matrices used to extract the subspace components corresponding to different subarrays, defined as
+\begin{equation}
+\begin{aligned}
+\mathbf{S}_1 &= \mathbf{I}_{N_1} \otimes 
+\begin{bmatrix}
+\mathbf{I}_M & \mathbf{0} & \mathbf{0}
+\end{bmatrix}, \\
+\mathbf{S}_2 &= \mathbf{I}_{N_1} \otimes 
+\begin{bmatrix}
+\mathbf{0} & \mathbf{I}_M & \mathbf{0}
+\end{bmatrix}, \\
+\mathbf{S}_3 &= \mathbf{I}_{N_1} \otimes 
+\begin{bmatrix}
+\mathbf{0} & \mathbf{0} & \mathbf{I}_M
+\end{bmatrix}.
+\end{aligned}
+\end{equation}
+
+Specifically, the resulting subspace matrices are
+\begin{equation}
+\mathbf{A}_{Y_1} = \mathbf{G}_1 \mathbf{A}_Y, \quad
+\mathbf{A}_{Y_2} = \mathbf{G}_2 \mathbf{A}_Y,
+\end{equation}
+where $\mathbf{G}_1$ and $\mathbf{G}_2$ are selection matrices to extract adjacent elements within each frequency block, given by
+\begin{equation}
+\mathbf{G}_1 = \mathbf{I}_{N_1} \otimes 
+\begin{bmatrix}
+\mathbf{I}_{M-1} & \mathbf{0}
+\end{bmatrix}, \quad
+\mathbf{G}_2 = \mathbf{I}_{N_1} \otimes 
+\begin{bmatrix}
+\mathbf{0} & \mathbf{I}_{M-1}
+\end{bmatrix}.
+\end{equation}
+
+To exploit the shift-invariance structure within each subarray, we should take the element-wise ratios of the corresponding rows of the two matrices and average them, as follows
+\begin{equation}
+\eta_{y,k}
+=
+\frac{1}{N_1(M-1)}
+\sum_{i=1}^{N_1(M-1)}
+\frac{[\mathbf{A}_{Y_1}]{i,k}}{[\mathbf{A}_{Y_2}]{i,k}}.
+\end{equation}
+where $\eta_{y,k}$ denotes the parameter associated with the $k$-th signal source, which is a function of $D_1$ and $u_k$.
+
+Then $u_k$ can be derived from $\eta_{y,k}$. However, since the antenna spacing is larger than half a wavelength (i.e., $D_1>1$), different arrival angles may result in the same phase difference. This leads to ambiguity in estimating $u_k$. The set of ambiguous estimates is given by
+\begin{equation}\label{uk}
+    \hat{u}_k=\frac{\angle(\eta_{y,k})+2\pi l_1}{\pi D_1},
+\end{equation}
+where $l_1$ denotes an integer satisfying $|(\angle(\eta_{y,k})+2\pi l_1)/\pi D_1|\leq 1$. Given that the phase term lies within $(-\pi, \pi]$, the magnitude of $l_1$ is bounded by $D_1$. To resolve this, the search sequence for $l_1$ is defined as $[0, 1, -1, \dots, D_1, -D_1]$. Consequently, the first $D_1$ candidates satisfying the inequality are selected as the ambiguous estimates.
+
+\begin{algorithm}[t]
+\caption{Joint Range and 2D-Angle Estimation via Frequency–Spatial Subspace Processing}
+\label{alg:FM_compact}
+\begin{algorithmic}[1]
+\REQUIRE Received signals $x_1(t), x_2(t), x_3(t), x_4(t)$; number of sources $K$
+\ENSURE Estimated $\{\hat r_k,\hat\theta_k,\hat\phi_k\}$
+
+\STATE Based on \eqref{receive_signal}, a spatial Toeplitz extension is performed on the single-frequency received signals, to form a spatially enhanced matrix $\bar{\mathbf{R}}$,
+
+\STATE The extended signals from different subarrays are rearranged according to \eqref{sula matrix} to form a spatially enhanced matrix $\bar{R}$;
+
+\STATE Following \cref{R_f,R_f11,R_f12,R_f13,r_expand,_R_f12}, a block Toeplitz extension is carried out in the frequency domain, with $\bar{R}$ serving as the fundamental unit;
+
+\STATE Perform SVD on $\bar{\mathbf{R}}_{FS}$ and extract signal subspaces $\mathbf{U}_1,\mathbf{U}_2$;
+
+\STATE Estimate rotational operator and perform eigen-decomposition:
+\[
+\mathbf{\Phi} = (\mathbf{U}_2^H\mathbf{U}_2)^{-1}\mathbf{U}_2^H\mathbf{U}_1;
+\]
+
+\RETURN $\{\hat r_k,\hat\theta_k,\hat\phi_k\}_{k=1}^K$.
+\end{algorithmic}
+\end{algorithm}
+
+By computing the element-wise ratios between the subspaces associated with different subarrays and performing averaging across all frequency blocks and array elements, the parameters $\eta_{z,k}$ and $\eta_{x,k}$ can be obtained as
+\begin{equation}
+\begin{aligned}
+\eta_{z,k}
+&=
+\frac{1}{N_1M}
+\sum_{f=1}^{N_1}
+\sum_{m=1}^{M}
+\frac{\left[\mathbf{A}_Y\right]_{(f-1)M+m,k}}
+     {\left[\mathbf{A}_Z\right]_{(f-1)M+m,k}}, \\
+\eta_{x,k}
+&=
+\frac{1}{N_1M}
+\sum_{f=1}^{N_1}
+\sum_{m=1}^{M}
+\frac{\left[\mathbf{A}_Z\right]_{(f-1)M+m,k}}
+     {\left[\mathbf{A}_{XZ}\right]_{(f-1)M+m,k}}.
+\end{aligned}
+\end{equation}
+
+Therefore, we obtain two sets of ambiguous estimates, which are expressed as
+\begin{equation}\label{vkwk}
+\begin{aligned}
+\hat{w}_k &= \frac{\angle(\eta_{z,k}) + 2\pi l_2}{\pi D_2}, \quad l_2 \in \left\{ 0, \pm 1, \pm 2, \dots, \pm D_2 \right\}, \\
+\hat{v}_k &= \frac{\angle(\eta_{x,k}) + 2\pi l_3}{\pi D_3}, \quad l_3 \in \left\{ 0, \pm 1, \pm 2, \dots, \pm D_3 \right\}.
+\end{aligned}
+\end{equation}
+where $k=1,2,\dots,K$. Both $l_2$ and $l_3$ are integers satisfying the conditions  $|(\angle(\eta_{z,k})+2\pi l_2)/\pi D_2|\leq 1$ and $|(\angle(\eta_{x,k})+2\pi l_3)/\pi D_3|\leq 1$, respectively.
+
+By combining ~\eqref{uk}~ and ~\eqref{vkwk}~, three sets of ambiguous estimates are obtained for the $k$-th signal source. These sets contain $D_1$, $D_2$, and $D_3$ elements respectively. Since $D_1$, $D_2$ and $D_3$ are pairwise coprime, theoretically each source exists only one unique set of $(\hat{u}_k, \hat{v}_k, \hat{w}_k)$, which contains identical azimuth and elevation angle information. In this case, the unique angular information of the $k$-th source can be selected by
+\begin{equation} \label{unique solution}
+    \arg\min |\hat{u}_k^2 (l_1)+\hat{w}_k^2 (l_2)+\hat{v}_k^2 (l_3)-1|,
+\end{equation}
+where $l_1\in [1,D_1]$, $l_2\in [1,D_2]$ and $l_3\in [1,D_3]$. The final estimates of $\alpha_k$ and $\beta_k$ are expressed as
+\begin{equation} \label{triangle}
+    \begin{aligned}
+        \hat{\alpha}_k&=\arccos\ (\hat{w}_k),\\
+        \hat{\beta}_k&=\arctan\ (\hat{u}_k/\hat{v}_k).
+    \end{aligned}
+\end{equation}
+
+The whole process of the proposed method is summarized in \textbf{Algorithm~\ref{alg:FM_compact}}.
+
+\subsection{Computational Complexity Analysis}
+
+In this subsection, we evaluate the computational complexity of the proposed method. As outlined in \textbf{Algorithm~\ref{alg:FM_compact}}, the primary computational burden can be systematically decomposed into three dominant stages.
+
+The first step focuses on matrix preprocessing, involving the computation of the received data correlation matrix and the synthesis of the augmented matrix $\bar{\mathbf{R}}_{FS}$ via joint spatial and frequency-domain block-Toeplitz extensions. The principal complexities in this step are $\mathcal{O}(MN_1L)$ for estimating the covariance matrix over $L$ snapshots, and $\mathcal{O}((MN_1)^2)$ for the subsequent matrix reconstruction.
+
+The second step encompasses SVD and the subsequent range estimation. Performing SVD on the expanded augmented matrix constitutes the most computationally intensive operation of the entire algorithm, demanding approximately $\mathcal{O}((N_1M)^3)$ operations. Following the subspace extraction, the phase progression analysis and ambiguity resolution across frequency blocks require an additional $\mathcal{O}(N_1MK)$ operations.
+
+The final step addresses 2D-DOA estimation and the corresponding angle ambiguity resolution. This phase is heavily dominated by the limited multi-dimensional search over $D_1$, $D_2$, and $D_3$, incurring a complexity of $\mathcal{O}(K D_1 D_2 D_3)$.
+
+Synthesizing these principal components, the overall computational complexity of the proposed method is concisely evaluated as
+\begin{equation}
+    \mathcal{O}(MN_1L+(N_1M)^2+(N_1M)^3+N_1MK+KD_1D_2D_3).
+\end{equation}
+
+
+\section{Simulation Results and Analysis}
+In this section, the effectiveness of the proposed method is demonstrated through a series of numerical simulations.We consider a transmission scheme with $N=7$ frequency points with $D_{f1}=10$ and $D_{f2}=3$, i.e., $\{0,\,10,\,20,\,30,\,40,\,3,\,43\}\Delta f$ as defined in \eqref{sparse-coprime offset}. In the proposed 3D parallel array, the number of elements along the $y$-axis of the SULA is set to $M = 6$, resulting in a total of $M+6=12$ array elements. Following the principle of pairwise coprime, the inter-element spacings are selected as $D_1=2$, $D_2=5$, and $D_3=3$ in units of half-wavelength. Furthermore, the carrier frequency is set to $f_0=10\operatorname{GHz}$, with a frequency offset of $\Delta f=30\operatorname{kHz}$. To ensure a fair comparison, the same number of frequency points is adopted in the reference methods. Specifically, seven nested frequency offsets are used, given by $\{0,\,1,\,2,\,3,\,7,\,11,\,15\}\Delta f$.
+
+\section{Conclusion}
+
+In this paper, a three-dimensional sparse array, termed 3D-SULA, is developed for joint range and 2D-angle estimation. By combining a sparse frequency design with the array structure, a larger virtual aperture is obtained using a limited number of sensors. Based on the reconstructed model, a subspace-based method is applied to jointly estimate the angular and range parameters.
+
+The 3D-SULA uses inter-element spacings larger than half a wavelength. With coprime spacings, the ambiguity can be resolved while mutual coupling is reduced. In addition, a sparse frequency scheme is adopted. A coarse-to-fine estimation strategy is used, where the ambiguity is handled through the coprime property. A two-step Toeplitz reconstruction is also employed, including spatial completion and block Toeplitz reconstruction in the frequency domain. 
+
+Simulation results show that the proposed method achieves lower estimation error than existing methods. It can better resolve closely spaced targets and approaches the CRB at high SNR. In addition, the method has relatively low computational cost, which makes it suitable for practical 3-D localization tasks.
+
+
+\bibliographystyle{IEEEtran}
+\end{document}.

@@ -1,0 +1,245 @@
+\documentclass[journal]{IEEEtran}
+\title{Joint Range and Two-Dimensional Angle Estimation Using an ANA-FDA With Parallel Nested Arrays}
+\author{author}
+\date{\today}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\begin{document}
+\maketitle
+
+\section{Introduction}
+\textit{Notations:} Bold lower-case and upper-case letters denote vectors and matrices, respectively. The operators $(\cdot)^T$, $(\cdot)^H$, and $(\cdot)^{-1}$ denote transpose, conjugate transpose, and inverse. The symbols $\otimes$ and $\circ$ denote the Kronecker and Khatri--Rao products. The expectation, phase, and magnitude operators are $\operatorname{E}[\cdot]$, $\angle(\cdot)$, and $|\cdot|$, respectively. The imaginary unit is $j=\sqrt{-1}$, $\mathbf{I}$ is an identity matrix, and $[\mathbf{X}]_{i,j}$ is the $(i,j)$-th entry of $\mathbf{X}$.
+
+\section{Signal Model}
+Consider $K$ uncorrelated narrowband far-field sources observed by an FDA receiver composed of two parallel Nested Arrays. Let $\mathbb{P}_s$ denote the normalized spatial index set of each receive branch, where the normalization unit is $d=\lambda/2$ and $\lambda$ is the wavelength corresponding to the reference carrier. The spatial support is expressed as
+\begin{equation}\label{array_configurations}
+\mathbb{P}_s=\mathbb{P}_{s,\mathrm{d}}\cup\mathbb{P}_{s,\mathrm{s}},
+\end{equation}
+where
+\begin{equation}
+\begin{aligned}
+\mathbb{P}_{s,\mathrm{d}}
+&=\{0,1,\ldots,M_{\mathrm{d}}-1\},\\
+\mathbb{P}_{s,\mathrm{s}}
+&=\{M_{\mathrm{d}}-1+\ell M_{\mathrm{d}} \\
+&\quad\mid \ell=1,\ldots,M_{\mathrm{s}}\}.
+\end{aligned}
+\end{equation}
+Here, $\mathbb{P}_{s,\mathrm{d}}$ and $\mathbb{P}_{s,\mathrm{s}}$ denote the dense and sparse spatial subsets, $M_{\mathrm{d}}$ and $M_{\mathrm{s}}$ are their cardinalities, and $M=M_{\mathrm{d}}+M_{\mathrm{s}}=|\mathbb{P}_s|$. The two branches, denoted by $Y_1$ and $Y_2$, are separated along the $z$-axis by $d_zd$, where $d_z$ is the normalized inter-branch spacing:
+\begin{subequations}
+\begin{align}
+L_1&=\{(0,p_sd,0)\mid p_s\in\mathbb{P}_s\},\label{eq:part_a}\\
+L_2&=\{(0,p_sd,d_zd)\mid p_s\in\mathbb{P}_s\}.\label{eq:part_b}
+\end{align}
+\end{subequations}
+
+The FDA employs an augmented nested frequency-offset pattern. Let $\mathbb{P}_f$ be the integer-valued frequency-offset index set:
+\begin{equation}\label{nested_frequency_offsets}
+\mathbb{P}_f=\mathbb{P}_{f,\mathrm{l}}\cup\mathbb{P}_{f,\mathrm{m}}\cup\mathbb{P}_{f,\mathrm{u}},
+\end{equation}
+where
+\begin{equation}
+\begin{aligned}
+\mathbb{P}_{f,\mathrm{l}}&=\{0,1,\ldots,F_{\mathrm{l}}-1\},\\
+\mathbb{P}_{f,\mathrm{m}}&=\{\Gamma_f+\ell D_f \\
+&\quad\mid \ell=0,1,\ldots,F_{\mathrm{m}}-1\},\\
+\mathbb{P}_{f,\mathrm{u}}&=\{L_f-F_{\mathrm{u}}+1,\ldots,L_f\}.
+\end{aligned}
+\end{equation}
+Here, $\mathbb{P}_{f,\mathrm{l}}$, $\mathbb{P}_{f,\mathrm{m}}$, and $\mathbb{P}_{f,\mathrm{u}}$ are the lower dense, middle sparse, and upper dense frequency-offset subsets, respectively. The integers $F_{\mathrm{l}}$, $F_{\mathrm{m}}$, and $F_{\mathrm{u}}$ denote their cardinalities, $D_f$ is the sparse frequency-index spacing, $\Gamma_f$ is the initial sparse index, and $L_f=\max(\mathbb{P}_f)$. The number of frequency channels is $F=|\mathbb{P}_f|$. For $p_f\in\mathbb{P}_f$, the carrier is $f(p_f)=f_0+p_f\Delta f$, where $f_0$ is the reference carrier and $\Delta f$ is the fundamental frequency increment. With $L_s=\max(\mathbb{P}_s)$, the virtual dimensions are $N_s=L_s+1$ and $N_f=L_f+1$.
+
+Let $\theta_k$, $\phi_k$, and $r_k$ be the elevation angle, azimuth angle, and range of the $k$-th source. Define
+\begin{equation}
+ u_k=\sin(\theta_k)\sin(\phi_k),\qquad w_k=\cos(\theta_k).
+\end{equation}
+The frequency-domain steering vector is
+\begin{equation}
+\mathbf{a}_{f,k}=\left[
+\exp\left(j\frac{4\pi(f_0+p_f\Delta f)r_k}{c}\right)
+\right]_{p_f\in\mathbb{P}_f},
+\end{equation}
+where $c$ is the speed of light. The spatial steering vectors are
+\begin{subequations}\label{steering_vector}
+\begin{align}
+\mathbf{a}_{y1,k}&=\left[\exp(-j\pi p_su_k)\right]_{p_s\in\mathbb{P}_s},\label{a}\\
+\mathbf{a}_{y2,k}&=\left[\exp\{-j\pi(p_su_k+d_zw_k)\}\right]_{p_s\in\mathbb{P}_s}.\label{b}
+\end{align}
+\end{subequations}
+The joint steering vectors are
+\begin{equation}\label{receive_signal}
+\begin{aligned}
+\mathbf{a}_{1,k}&=\mathbf{a}_{f,k}\otimes\mathbf{a}_{y1,k},\\
+\mathbf{a}_{2,k}&=\mathbf{a}_{f,k}\otimes\mathbf{a}_{y2,k}.
+\end{aligned}
+\end{equation}
+With $\mathbf{A}_1=[\mathbf{a}_{1,1},\ldots,\mathbf{a}_{1,K}]$ and $\mathbf{A}_2=[\mathbf{a}_{2,1},\ldots,\mathbf{a}_{2,K}]$, the received data matrices are
+\begin{equation}
+\begin{aligned}
+\mathbf{Y}_1&=\mathbf{A}_1\mathbf{S}+\mathbf{N}_1,\\
+\mathbf{Y}_2&=\mathbf{A}_2\mathbf{S}+\mathbf{N}_2,
+\end{aligned}
+\end{equation}
+where $\mathbf{S}\in\mathbb{C}^{K\times L}$ contains $L$ snapshots and $\mathbf{N}_1,\mathbf{N}_2$ are additive white Gaussian noise matrices.
+
+\section{Low complexity method for Joint Range and 2D-Angle Estimation}
+The estimator is based on frequency-lag averaging, spatial difference-coarray mapping, block Toeplitz assembly, and LS-ESPRIT.
+\subsection{Matrix Reconstruction Preprocessing}
+The four sample covariance blocks are
+\begin{equation}\label{R_0}
+\begin{aligned}
+\mathbf{R}_{11}&=\frac{1}{L}\mathbf{Y}_1\mathbf{Y}_1^H,&
+\mathbf{R}_{12}&=\frac{1}{L}\mathbf{Y}_1\mathbf{Y}_2^H,\\
+\mathbf{R}_{21}&=\frac{1}{L}\mathbf{Y}_2\mathbf{Y}_1^H,&
+\mathbf{R}_{22}&=\frac{1}{L}\mathbf{Y}_2\mathbf{Y}_2^H.
+\end{aligned}
+\end{equation}
+For $q=p_{f,a}-p_{f,b}$, define
+\begin{equation}\label{R_correlation}
+\begin{aligned}
+\mathbf{R}_{xy}^{(q)}
+&=\frac{1}{|\mathcal{F}_q|}
+\sum_{(a,b)\in\mathcal{F}_q}[\mathbf{R}_{xy}]_{(a,b)},\\
+\mathcal{F}_q
+&=\{(a,b)\mid p_{f,a}-p_{f,b}=q\},
+\end{aligned}
+\end{equation}
+where $x,y\in\{1,2\}$ and $[\mathbf{R}_{xy}]_{(a,b)}$ is the spatial block associated with the $a$-th and $b$-th frequency channels. For $\ell=p_{s,m}-p_{s,n}$,
+\begin{equation}
+\begin{aligned}
+z_{xy}^{(q)}(\ell)
+&=\frac{1}{|\mathcal{S}_\ell|}
+\sum_{(m,n)\in\mathcal{S}_\ell}[\mathbf{R}_{xy}^{(q)}]_{m,n},\\
+\mathcal{S}_\ell
+&=\{(m,n)\mid p_{s,m}-p_{s,n}=\ell\}.
+\end{aligned}
+\end{equation}
+The virtual Toeplitz block is
+\begin{equation}\label{R_s,12}
+\begin{aligned}
+\mathbf{T}_{xy}^{(q)}
+=\operatorname{toeplitz}\bigl(&[z_{xy}^{(q)}(0),\ldots,z_{xy}^{(q)}(L_s)]^T,\\
+&[z_{xy}^{(q)}(0),\ldots,z_{xy}^{(q)}(-L_s)]\bigr).
+\end{aligned}
+\end{equation}
+The two parallel branches are combined as
+\begin{equation}\label{_R_12}
+\begin{aligned}
+\mathbf{B}^{(q)}&=\begin{bmatrix}
+\mathbf{T}_{a}^{(q)}&\mathbf{T}_{12}^{(q)}\\
+\mathbf{T}_{21}^{(q)}&\mathbf{T}_{a}^{(q)}
+\end{bmatrix},\\
+\mathbf{T}_{a}^{(q)}&=\frac{\mathbf{T}_{11}^{(q)}+\mathbf{T}_{22}^{(q)}}{2}.
+\end{aligned}
+\end{equation}
+The block Toeplitz covariance is
+\begin{equation}\label{spatial_virtual_covariance}
+\begin{aligned}
+\mathbf{R}_{\mathrm{total}}
+&=\left[\mathbf{B}^{(i-j)}\right]_{i,j=0}^{L_f},\\
+\mathbf{R}_{\mathrm{total}}
+&\leftarrow\frac{\mathbf{R}_{\mathrm{total}}+\mathbf{R}_{\mathrm{total}}^H}{2}.
+\end{aligned}
+\end{equation}
+
+\subsection{Range Estimation Based on Frequency-Domain Subspace Rotation}
+Let $\mathbf{U}_s\in\mathbb{C}^{2N_sN_f\times K}$ denote the signal subspace of $\mathbf{R}_{\mathrm{total}}$. The branch subspaces are $\mathbf{U}_{A1}=\mathbf{S}_{A1}\mathbf{U}_s$ and $\mathbf{U}_{A2}=\mathbf{S}_{A2}\mathbf{U}_s$, with
+\begin{equation}
+\begin{aligned}
+\mathbf{S}_{A1}
+&=\mathbf{I}_{N_f}\otimes[\mathbf{I}_{N_s}\ \mathbf{0}],\\
+\mathbf{S}_{A2}
+&=\mathbf{I}_{N_f}\otimes[\mathbf{0}\ \mathbf{I}_{N_s}].
+\end{aligned}
+\end{equation}
+The frequency-domain selection matrices are
+\begin{equation}
+\begin{aligned}
+\mathbf{J}_{1f}&=[\mathbf{I}_{L_f}\ \mathbf{0}]\otimes\mathbf{I}_{N_s},\\
+\mathbf{J}_{2f}&=[\mathbf{0}\ \mathbf{I}_{L_f}]\otimes\mathbf{I}_{N_s}.
+\end{aligned}
+\end{equation}
+The LS-ESPRIT operator is
+\begin{equation}
+\boldsymbol{\Psi}_f=
+\begin{bmatrix}
+\mathbf{J}_{1f}\mathbf{U}_{A1}\\
+\mathbf{J}_{1f}\mathbf{U}_{A2}
+\end{bmatrix}^{\dagger}
+\begin{bmatrix}
+\mathbf{J}_{2f}\mathbf{U}_{A1}\\
+\mathbf{J}_{2f}\mathbf{U}_{A2}
+\end{bmatrix}.
+\end{equation}
+Let $\mathbf{V}_\psi$ be the eigenvector matrix of $\boldsymbol{\Psi}_f$, and define $\mathbf{A}_{e1}=\mathbf{U}_{A1}\mathbf{V}_\psi$ and $\mathbf{A}_{e2}=\mathbf{U}_{A2}\mathbf{V}_\psi$. After reshaping the $k$-th columns into $\mathbf{A}_{k1},\mathbf{A}_{k2}\in\mathbb{C}^{N_s\times N_f}$, the range is estimated by
+\begin{equation}
+\hat r_k=\frac{c}{4\pi\Delta f}
+\operatorname{mod}(\angle(\xi_{f,k}),2\pi),
+\end{equation}
+where
+\begin{equation}
+\begin{aligned}
+\xi_{f,k}
+&=\sum_{n,m}[\mathbf{A}_{k1}]_{n,m+1}
+[\mathbf{A}_{k1}]_{n,m}^{*}\\
+&\quad+\sum_{n,m}[\mathbf{A}_{k2}]_{n,m+1}
+[\mathbf{A}_{k2}]_{n,m}^{*}.
+\end{aligned}
+\end{equation}
+
+\subsection{Angle Estimation Based on the Aligned Signal Subspace}
+The spatial phase factor is obtained from
+\begin{equation}
+\begin{aligned}
+\xi_{s,k}
+&=\sum_{n,m}[\mathbf{A}_{k1}]_{n+1,m}
+[\mathbf{A}_{k1}]_{n,m}^{*}\\
+&\quad+\sum_{n,m}[\mathbf{A}_{k2}]_{n+1,m}
+[\mathbf{A}_{k2}]_{n,m}^{*},\\
+\hat u_k&=-\frac{\angle(\xi_{s,k})}{\pi}.
+\end{aligned}
+\end{equation}
+The inter-branch phase gives
+\begin{equation}\label{vkwk}
+\begin{aligned}
+\xi_{z,k}&=\mathbf{a}_{e2,k}^H\mathbf{a}_{e1,k},\\
+\hat w_k&=-\frac{\angle(\xi_{z,k})}{\pi d_z}.
+\end{aligned}
+\end{equation}
+The final angular estimates are
+\begin{equation}\label{triangle}
+\begin{aligned}
+\hat\theta_k&=\arccos(\hat w_k),\\
+\hat\phi_k&=\arcsin\left(\frac{\hat u_k}{\sqrt{1-\hat w_k^2}}\right).
+\end{aligned}
+\end{equation}
+
+\begin{algorithm}[t]
+\caption{Joint Range and 2D-Angle Estimation With ANA Frequency Offsets and Parallel Nested Arrays}
+\label{alg:FM_compact}
+\begin{algorithmic}[1]
+\REQUIRE Data matrices $\mathbf{Y}_1$, $\mathbf{Y}_2$ and source number $K$
+\ENSURE $\{\hat r_k,\hat\theta_k,\hat\phi_k\}_{k=1}^{K}$
+\STATE Estimate covariance blocks and average them over identical frequency differences.
+\STATE Map each block onto the nested spatial difference coarray and perform Toeplitz completion.
+\STATE Assemble $\mathbf{R}_{\mathrm{total}}$ by block Toeplitz ordering.
+\STATE Extract $\mathbf{U}_s$, solve $\boldsymbol{\Psi}_f$, and construct $\mathbf{A}_{e1}$ and $\mathbf{A}_{e2}$.
+\STATE Estimate range and angles from frequency, spatial, and inter-branch phase rotations.
+\RETURN $\{\hat r_k,\hat\theta_k,\hat\phi_k\}_{k=1}^{K}$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Computational Complexity Analysis}
+With $M=|\mathbb{P}_s|$, $F=|\mathbb{P}_f|$, and $L$ snapshots, covariance formation requires $\mathcal{O}(MFL)$. Since $\mathbf{R}_{\mathrm{total}}$ has dimension $2N_sN_f$, eigendecomposition dominates with $\mathcal{O}((2N_sN_f)^3)$, while phase extraction requires $\mathcal{O}(N_sN_fK)$.
+
+\section{Simulation Results and Analysis}
+The simulation setup follows the abstract Nested Array and augmented nested FDA definitions in \eqref{array_configurations} and \eqref{nested_frequency_offsets}. The parameters $M_{\mathrm{d}}$, $M_{\mathrm{s}}$, $d_z$, $F_{\mathrm{l}}$, $F_{\mathrm{m}}$, $F_{\mathrm{u}}$, $D_f$, and $\Gamma_f$ determine the spatial and frequency apertures.
+
+\section{Conclusion}
+An ANA-FDA signal model with two parallel Nested Arrays has been formulated using abstract structural parameters. Frequency-difference averaging, nested spatial coarray mapping, and block Toeplitz reconstruction yield a virtual covariance matrix suitable for LS-ESPRIT-based range and two-dimensional angle estimation.
+
+\bibliographystyle{IEEEtran}
+\end{document}

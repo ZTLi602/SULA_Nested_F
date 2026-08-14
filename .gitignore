@@ -1,0 +1,18 @@
+# MATLAB autosave and generated files
+*.asv
+*.autosave
+*.m~
+
+# Editor-local settings
+.vscode/
+
+# LaTeX generated files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
